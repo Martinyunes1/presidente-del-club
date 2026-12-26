@@ -56,6 +56,8 @@ header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sta{font
 @media(max-width:359px){.sq.cx,.sqh.cx{gap:3px!important;padding-right:4px}.sq{font-size:12px}.sq .kp{font-size:9.5px}.sqh{font-size:10.5px}.sq.c7,.sqh.c7{gap:3px;grid-template-columns:28px minmax(0,1fr) 22px 22px 22px 32px 38px}}
 .thb{font:inherit;color:inherit;text-decoration:underline;padding:4px 0;background:none}.thb.on{font-weight:700;color:var(--ink)}.lnk{background:none;padding:3px 0;font:inherit;color:var(--mu)}
 .nxl{font-size:12px;color:var(--mu);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}.nxl b{color:var(--ink)}
+.sqh button{position:relative}.sqh button::after{content:'';position:absolute;inset:-9px -3px}
+.g4>button{background:var(--sf);border-radius:var(--rd);padding:7px 4px;text-align:center;font:inherit;min-width:0}.g4>button b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g4>button span{display:block;font-size:11px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -313,7 +315,7 @@ const ST={
   lu:{n:'Iluminación',c:[280,1500],up:l=>`Televisión +${l*8}%`},
   ce:{n:'Césped',c:[140,500,1600],up:l=>l?`Energía +${l} por partido`:'Lleno de pozos'},
   pa:{n:'Palcos',c:[380,1400,4200],up:l=>`${m$(palco(l))} por local`},
-  pt:{n:'Pantalla',c:[420,2200],up:l=>`Sponsor +${l*10}%`}};
+  pt:{n:'Pantalla',c:[420,2200],up:l=>`Sponsor +${l*16}%`}};
 const FAC={
   ent:{n:'Entrenamiento',c:240,u:3,up:l=>`Progreso +${l*28}%`},
   juv:{n:'Juveniles',c:200,u:3,up:l=>`${[1,1,1,2,2,3][l]} por año, media +${(l*1.4).toFixed(1).replace('.0','').replace('.',',')}`},
@@ -341,7 +343,7 @@ const MAXO=2; // obras a la vez
 const dvx=a=>a[T(0).d];
 const palco=l=>R([0,60,170,420][l]*dvx([1,.6,.36,.22,.14,.1])),shop=l=>R(l*Math.min(crowd(),cap())/1000*2.6),club=l=>R(l*G.mood/100*dvx([70,42,26,16,10,6.5])),food=l=>R(l*Math.min(crowd(),cap())/1000*3.8);
 const work=k=>G.ob.includes(k),cap=()=>R(['n','s','w','e'].reduce((a,k)=>a+(work(k)?0:ST[k].seats[G.st[k]]),0)*(1+mod('cap')));
-const lev=k=>k in ST?G.st[k]:G.fac[k],top=k=>k in ST?ST[k].c.length:5,fcost=k=>k in ST?ST[k].c[G.st[k]]:R(FAC[k].c*2.1**G.fac[k]),dat=k=>ST[k]||FAC[k];
+const lev=k=>k in ST?G.st[k]:G.fac[k],top=k=>k in ST?ST[k].c.length:5,rnd5=v=>v<1000?R(v/10)*10:R(v/50)*50,fcost=k=>rnd5(ST[k]?.seats?ST[k].c[G.st[k]]*1.6*[2,1.7,1.45,1.25,1.1,1][T(0).d]:(k in ST?ST[k].c[G.st[k]]:FAC[k].c*2.1**G.fac[k])*[3.2,2.5,1.9,1.45,1.15,1][T(0).d]),dat=k=>ST[k]||FAC[k];
 const upk=()=>mod('up')+R(['n','s','w','e'].reduce((a,k)=>a+ST[k].seats[G.st[k]],0)/1000*2+['te','lu','ce','pa','pt'].reduce((a,k)=>a+G.st[k]**1.6*3,0)+Object.keys(FAC).reduce((a,k)=>a+FAC[k].u*1.3*G.fac[k]**1.8,0));
 const PCOPA=[25,60,130,300,700,1600,4000],PCON=[...Array(8).fill(450),900,1600,3000,5000,14000];
 const FORM={'4-4-2':[4,4,2],'4-3-3':[4,3,3],'3-5-2':[3,5,2],'5-3-2':[5,3,2],'4-5-1':[4,5,1],'3-4-3':[3,4,3]};
@@ -627,7 +629,7 @@ function offers(k,ren){const u=cons().map(c=>c.n),l=mix((k==='tv'?BT:k==='ind'?B
   G.cof[k]=[1,2,3].map((t,i)=>{const B=baseC(k)*rnd(.93,1.08);return{n:l[i][0],k:l[i][1],f:Math.max(1,R(B*PLZ[t][0])),b:R(B*PLZ[t][1]),t,...(l[i][2]?{ren:1}:{})}})}
 // los contratos vencen al empezar la temporada; en cada mercado se renuevan las propuestas de los lugares libres
 function market_(){for(const k in CO){const c=G.co[k];if(c&&!G.win&&--c.t<=0){G.co[k]=null;offers(k,c);G.cx.push(`${CO[k].n}: terminó ${c.n}`)}else if(!c&&openS(k))offers(k);else if(!c)G.cof[k]=[]}}
-const cons=()=>Object.values(G.co).filter(Boolean),conF=()=>(1+.1*G.st.pt)*(1+.06*oD())*(1+mod('sp'))*DFX(),sumC=()=>['cam','ind','man','nom'].reduce((a,k)=>a+(G.co[k]?.f||0),0);
+const cons=()=>Object.values(G.co).filter(Boolean),conF=()=>(1+.16*G.st.pt)*(1+.06*oD())*(1+mod('sp'))*DFX(),sumC=()=>['cam','ind','man','nom'].reduce((a,k)=>a+(G.co[k]?.f||0),0);
 const freeS=()=>Object.keys(CO).filter(k=>k!=='tv'&&!G.co[k]&&openS(k)&&G.cof[k]?.length);
 function sign(k,i){const{n,k:c,f,b,t}=G.cof[k][i];G.co[k]={n,k:c,f,b,t};G.cof[k]=[];G.coins+=b}
 
@@ -670,7 +672,7 @@ function obEnd(S,pos,d){const got=obL(pos,d,S.mv>0),x=oD(),o=G.obj??G.exp,ok=got
 // ===== HINCHAS =====
 // una vez por año: la división tira hacia su tamaño normal, más la tendencia de la temporada y el objetivo. Un ascenso trae gente; lo demás es gradual
 const fanT=()=>clamp((G.fa||0)*.35,-4,5);
-function fansEnd(S){const F=G.fans,tg=BASE[S.nd]*(1+.04*Math.min(12,G.tro.length)),up=S.mv>0,pull=clamp((tg/F-1)*28,-5,up?20:S.ob.ok?7:2),v=clamp(pull+fanT()+clamp(S.ob.f*.5,-3,4),S.mv<0?-10:-6,up?24:10);G.fans=Math.max(300,R(F*(1+v/100)));S.fn=[F,G.fans];S.ob.f=0;G.fa=0;(G.fh??=[]).push(G.fans);if(G.fh.length>30)G.fh.shift()}
+function fansEnd(S){const F=G.fans,tg=BASE[S.nd]*(1+.04*Math.min(12,G.tro.length)),up=S.mv>0,pull=clamp((tg/F-1)*28,-5,up?20:S.mv<0?-3:S.ob.ok?7:1),v=clamp(pull+fanT()+clamp(S.ob.f*.5,-3,4),S.mv<0?-10:-6,up?24:10);G.fans=Math.max(300,R(F*(1+v/100)));S.fn=[F,G.fans];S.ob.f=0;G.fa=0;(G.fh??=[]).push(G.fans);if(G.fh.length>30)G.fh.shift()}
 
 // ===== ABONOS =====
 // se venden solo en pretemporada, un poco por turno. x: partidos que paga el abonado (de 19) · q: parte del estadio para ellos · n vendidos · tot interesados · mo cobrado
@@ -926,8 +928,8 @@ function prizes(){const d=T(0).d,o=[];for(const[n,c,k,m,q]of[[`Goleador de ${DIV
 
 // ===== FIN DE TEMPORADA =====
 // 1) cuentas, ascensos y playoffs  2) el presidente decide contratos, ofertas y juveniles  3) finishSeason arranca la próxima
-function endSeason(){G.xb=null;prizes();loansEnd();
-  const d=T(0).d,tb=DIV.map((_,x)=>table(divi(x))),pos=tb[d].indexOf(0)+1,S={d,pos,pg:0,pz:G.pz,bk:G.bk_,y:G.y,pr:pliga(d,pos),champ:pos===1};
+function endSeason(){G.xb=null;prizes();const bst=k=>{const p=[...G.pl].sort((a,b)=>(b[k]||0)-(a[k]||0)||b.r-a.r)[0];return p&&p[k]?[p.id,p.n,k==='mi'?p.ap:p[k]]:null},mej=[['Tu goleador',bst('g'),'goles'],['Tu asistidor',bst('as'),'asistencias'],['El que más jugó',bst('mi'),'partidos']].filter(x=>x[1]);loansEnd();
+  const d=T(0).d,tb=DIV.map((_,x)=>table(divi(x))),pos=tb[d].indexOf(0)+1,S={d,pos,pg:0,mej,pz:G.pz,bk:G.bk_,y:G.y,pr:pliga(d,pos),champ:pos===1};
   if(pos===1)troph(`Liga de ${DIV[d]}`);
   tb.forEach((l,x)=>l.forEach((i,n)=>{if(i){const t=T(i);t.m+=R(pliga(x,n+1)*.5);t.z=r1(clamp(t.z+(n<3?.1:n>16?-.1:0),.6,1.8))}}));
   const nd={};for(let x=0;x<5;x++){tb[x].slice(18).forEach(i=>nd[i]=x+1);tb[x+1].slice(0,2).forEach(i=>nd[i]=x)}
@@ -1184,7 +1186,7 @@ const bk=t=>`<header class="mh"><button type="button" class="bkb" data-a="ms" da
 const slt=(n,a)=>{const m=meta(n);return m?`<button type="button" class="slt" data-a="${a}" data-v="${n}"><img class="cr" src="${crest(0,{k:m.k,e:m.e})}" alt=""><span><b>${esc(m.n)}</b><small>${DIV[m.d]} · Temporada ${m.y}${m.tr?` · ${m.tr} ${m.tr===1?'título':'títulos'}`:''}</small><small>${dfn[m.f]} · ${ago(m.t)}</small></span><span class="sc_">${m$(m.c)}</span></button>`:`<button type="button" class="slt em" data-a="${a==='sld'?'nws':a}" data-v="${n}"><span class="pl_">+</span><span><b>Espacio ${n}</b><small>Libre</small></span></button>`};
 const MN={
   home(){const m=meta(cur)?cur:[1,2,3].find(meta),any=!!m,lg=Object.keys(LG).filter(k=>won_[k]).length;return`<main class="mm"><div class="hro"><canvas data-dr="h" width="240" height="222" aria-hidden="true"></canvas><div class="ttl"><h1>Presidente<br>del club</h1><p>De Sexta a la gloria continental</p></div></div>
-    <div class="mb">${any?`<span class="mu">Continuar</span>${slt(m,'load')}`:btn('Fundar un club','ms','new','w xl')}<div class="mg">${any?btn('Nueva partida','ms','new','s'):''}${btn('Partidas','ms','slots','s')}${btn(`Logros ${lg}/${Object.keys(LG).length}`,'ms','ach','s')}${btn('Cómo se juega','ms','help','s')}${btn('Ajustes','ms','set',any?'s wd':'s')}</div>${window.PDC_APP&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?`<div class="crd ins"><svg viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 12H4v19h20V12h-5M14 22V3M8 9l6-6 6 6"/></svg><span><b>Instalala en tu iPhone</b><br>En Safari: Compartir, y después Agregar a inicio</span></div>`:''}</div><span class="mu vr">Versión 2.6 · Se guarda solo en este dispositivo</span></main>`},
+    <div class="mb">${any?`<span class="mu">Continuar</span>${slt(m,'load')}`:btn('Fundar un club','ms','new','w xl')}<div class="mg">${any?btn('Nueva partida','ms','new','s'):''}${btn('Partidas','ms','slots','s')}${btn(`Logros ${lg}/${Object.keys(LG).length}`,'ms','ach','s')}${btn('Cómo se juega','ms','help','s')}${btn('Ajustes','ms','set',any?'s wd':'s')}</div>${window.PDC_APP&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?`<div class="crd ins"><svg viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 12H4v19h20V12h-5M14 22V3M8 9l6-6 6 6"/></svg><span><b>Instalala en tu iPhone</b><br>En Safari: Compartir, y después Agregar a inicio</span></div>`:''}</div><span class="mu vr">Versión 2.6.1 · Se guarda solo en este dispositivo</span></main>`},
   new(){const k=COL[ini.k];return bk('Nuevo club')+`<main id="start"><div class="hh"><canvas data-dr="m" width="240" height="124" aria-hidden="true"></canvas><img src="${crest(0,{k:ini.k,e:CR[ini.e]})}" alt=""></div><label>Nombre<input id="cname" maxlength="22" autocomplete="off" placeholder="Mi Club" value="${esc(ini.n)}"></label><div class="ff"><b>Color</b><div class="sw" style="margin-top:6px">${COL.slice(0,8).map((c,i)=>`<button type="button" data-a="col" data-v="${i}" class="${i===ini.k?'on':''}" style="background:${c[0]}" aria-label="Color ${i+1}"></button>`).join('')}</div></div><div class="ff"><b>Escudo</b><div class="cz" style="margin-top:6px">${CR.map((e,i)=>`<button type="button" data-a="esc" data-v="${i}" class="${i===ini.e?'on':''}" aria-label="Escudo ${i+1}"><img src="${crest(0,{k:ini.k,e})}" alt=""></button>`).join('')}</div></div><div class="ff"><b>Clubes rivales</b><div style="margin-top:6px">${chips(Object.entries(PKN),'pack',ini.p||'x')}</div><span class="mu">${PK[ini.p]?`Nombres reales, desde ${PK[ini.p][1].split(',')[0]} hasta ${PK[ini.p][1].split(',')[118]}`:'Clubes de fantasía'}</span></div><div class="ff"><b>Dificultad</b><div style="margin-top:6px">${chips(dfn.map((t,i)=>[i,t]),'dif',ini.f)}</div><span class="mu">${['1.200 monedas y más ingresos','800 monedas','500 monedas y menos ingresos'][ini.f]}</span></div></main><div class="go">${btn('Fundar el club en Sexta','new')}</div>`},
   slots(){return bk('Partidas')+`<main>${[1,2,3].map(n=>slt(n,'sld')).join('')}<button type="button" class="lnk" data-a="trp" data-v="">Traer una partida con código</button>${imp?`<textarea id="code" rows="4" placeholder="Pegá acá el código"></textarea>${imp.trim()?`<span class="no">${imp}</span>`:''}${btn('Traer','tri','','w')}`:''}</main>`},
   ach(){const t=Object.keys(LG),n=t.filter(k=>won_[k]).length;return bk(`Logros ${n}/${t.length}`)+`<main><div class="pbar"><i class="z" style="width:${n/t.length*100}%"></i></div><div class="lgs">${t.map(k=>`<div class="${won_[k]?'on':''}"><span class="cup"></span><b>${LG[k][0]}</b><small>${LG[k][1]}</small></div>`).join('')}</div></main>`},
@@ -1208,7 +1210,7 @@ const SCR={
       <div class="stp"><div>${Array.from({length:20},(_,i)=>i===S.pos-1?`<i class="yo">${S.pos}º</i>`:i===(S.pos<20?S.pos:18)?'':`<i class="${zone(d,i)}"></i>`).join('')}</div></div>
       <div class="g4"><div><b>${S.rec.join('-')}</b><span>G-E-P</span></div><div><b>${S.cs||'-'}</b><span>Copa</span></div><div><b>${S.is||'No'}</b><span>Contin.</span></div><div><b>${R(G.mood)}%</b><span>Hinchada</span></div></div>
       ${S.ob?(o=>`${S.fn?`<div class="crd row"><span style="flex:1">Hinchas</span><span>${n$(S.fn[0])} → <b class="${S.fn[1]<S.fn[0]?'no':'ok'}">${n$(S.fn[1])}</b></span></div>`:''}<h2>Objetivo</h2><div class="obj"><div><small>El club esperaba</small><b class="${o.ex?'ok':'no'}">${obN(o.exp,o.d)}</b><small>${o.ex?'Cumplido':'No se cumplió'}</small></div><div><small>Tu objetivo</small><b class="${o.ok?'ok':'no'}">${obN(o.obj,o.d)}</b><small>${o.ok?'Cumplido':'No se cumplió'}</small></div></div><div class="cqs">${[['Ánimo',o.h],['Hinchas',o.f,'%'],['Relación con el DT',o.t],['Premio de sponsors',o.c]].filter(x=>x[1]).map(x=>`<span class="cq ${x[1]>0?'g':'x'}">${x[0]} ${x[1]>0?'+':'−'}${n$(Math.abs(x[1]))}${x[2]||''}</span>`).join('')}${o.fl>1?`<span class="cq x">${o.fl} años sin cumplir</span>`:''}</div>`)(S.ob):''}
-      ${S.pz?.length?`<h2>Premios de la temporada</h2><div class="pzs">${S.pz.map(x=>`<button type="button" data-a="who" data-v="${x.t}|${x.p.s}|${x.p.n}" class="${x.t?'':'mine'}"><img src="${face(x.p,COL[T(x.t).k][0])}" alt=""><span><small>${x.n}</small><b>${x.p.n}</b><small>${esc(T(x.t).n)} · ${x.v} ${{g:'goles',a:'asistencias',v:'goles recibidos'}[x.k]}</small></span>${x.t?'':`<span class="cq g">Media +${x.m}<br>Potencial +${x.q}</span>`}</button>`).join('')}</div>`:''}
+      ${S.mej?.length?`<h2>Los tuyos</h2><div class="g4 g3">${S.mej.map(x=>`<button type="button" data-a="${P(x[1][0])?'pl':''}" data-v="${x[1][0]}"><span>${x[0]}</span><b>${x[1][1]}</b><span>${x[1][2]} ${x[2]}</span></button>`).join('')}</div>`:''}${S.pz?.length?`<h2>Premios de la temporada</h2><div class="pzs">${S.pz.map(x=>`<button type="button" data-a="who" data-v="${x.t}|${x.p.s}|${x.p.n}" class="${x.t?'':'mine'}"><img src="${face(x.p,COL[T(x.t).k][0])}" alt=""><span><small>${x.n}</small><b>${x.p.n}</b><small>${esc(T(x.t).n)} · ${x.v} ${{g:'goles',a:'asistencias',v:'goles recibidos'}[x.k]}</small></span>${x.t?'':`<span class="cq g">Media +${x.m}<br>Potencial +${x.q}</span>`}</button>`).join('')}</div>`:''}
       ${S.bk?.length?`<h2>Volvieron de préstamo</h2><div>${S.bk.filter(x=>P(x[0])).map(([i,a,b,n])=>`<div class="li"><b>${P(i).n}</b><span>${n!=null?n+' partidos · ':''}Media ${a} → <b class="${b>a?'ok':''}">${b}</b></span></div>`).join('')}</div>`:''}
       <div class="bgx">${mbar(J,a,'Entró',mx)}${mbar(O,b,'Salió',mx)}${S.tx?`<span class="mu">Impuestos: ${m$(S.tx)}</span>`:''}</div>
       <div class="wn bgx">${S.wn.map(([t,i])=>`<div><span>${t}</span>${esq(i)}<b>${esc(T(i).n)}</b></div>`).join('')}</div>`+nx('Contratos')}
