@@ -51,6 +51,7 @@ canvas,img{image-rendering:pixelated;display:block}
 .dec small{white-space:nowrap}.dec .b{min-width:74px}
 header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sta{font-size:13px}.sta.gr{background:#12793c;color:#fff;border-radius:99px;padding:3px 12px;justify-self:center}
 .ofp{text-align:right}.ofp b{display:block;font-size:16px}.ofp small{font-size:11.5px;color:var(--mu)}.ofe{padding:8px 10px!important;gap:6px!important}
+.kd{align-content:start!important}
 </style>
 </head>
 <body>
@@ -294,8 +295,8 @@ const DIV=['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta'],NT=120; // N
 const MEAN=[70,63,56,49,42,35],AIM=[72,64.5,57.5,50,43,35.5];  // nivel de lo que ofrece el mercado / de los rivales
 // rango de media de los clubes en cada división
 const RNG=[[66,82],[60,69],[53,62],[46,55],[39,48],[31,40]];
-const TV=[420, 250, 155, 98, 64, 42],SPON=[330, 200, 125, 80, 52, 34],FAIR=[14,12,10,8,7,6],BASE=[33000,19500,12000,7500,4800,3150];
-const GATE=205,TAX=[6000,3600,2100,1300,800,550],PTOP=[12000, 6500, 4000, 2400, 1500, 1000];
+const TV=[300, 195, 128, 72, 50, 35],SPON=[330, 212, 140, 80, 52, 34],FAIR=[14,12,10,8,7,6],BASE=[33000,19500,12000,7500,4800,3150];
+const GATE=112,TAX=[6000,3600,2100,1300,800,550],PTOP=[12000, 6500, 4000, 2400, 1500, 1000];
 const pliga=(d,p)=>R(PTOP[d]*(p===1?1:Math.max(.14,.7*.86**(p-2))));
 // Estadio por partes. seats: lugares por nivel. c: costo de cada nivel. up(l): efecto del nivel l
 const seat=n=>n.toLocaleString('es-UY')+' lugares';
@@ -876,7 +877,7 @@ function dtGain(p,nd,w){if(p.pos===nd&&!G.dt?.ok&&p.r>=w-1){dtR(9,`Trajiste el $
 // m caja · z tamaño del club (1 = normal) · h hinchas. Cobran TV, sponsor y entradas; pagan sueldos según su media.
 // Con plata refuerzan y suben de media; en rojo venden y bajan. Siempre dentro del rango de su división.
 const wg=r=>4*1.08**(r-35)*(1+Math.max(0,r-70)*.045),r1=v=>Math.round(v*10)/10;
-const EM=[1.42,1.06,1.02,1,.98,.86],inc=t=>EM[t.d]*(.3+.7*t.z)*(TV[t.d]+SPON[t.d]*1.3+BASE[t.d]*.267*FAIR[t.d]/GATE),pay=t=>20.5*wg(t.r)+inc(t)*.05;
+const EM=[1.42,1.06,1.02,1,.98,.86],inc=t=>EM[t.d]*(.3+.7*t.z)*(TV[t.d]+SPON[t.d]*1.3+BASE[t.d]*.19*FAIR[t.d]/GATE),pay=t=>20.5*wg(t.r)+inc(t)*.05;
 const clr=t=>t.r=r1(clamp(t.r,...RNG[t.d]));
 // piso y techo de la división: el que sube se refuerza ya; el que baja vende de a poco
 // si dominás Primera, los cinco grandes invierten para alcanzarte (G.dom, 0 a 6)
@@ -1176,7 +1177,7 @@ const bk=t=>`<header class="mh"><button type="button" class="bkb" data-a="ms" da
 const slt=(n,a)=>{const m=meta(n);return m?`<button type="button" class="slt" data-a="${a}" data-v="${n}"><img class="cr" src="${crest(0,{k:m.k,e:m.e})}" alt=""><span><b>${esc(m.n)}</b><small>${DIV[m.d]} · Temporada ${m.y}${m.tr?` · ${m.tr} ${m.tr===1?'título':'títulos'}`:''}</small><small>${dfn[m.f]} · ${ago(m.t)}</small></span><span class="sc_">${m$(m.c)}</span></button>`:`<button type="button" class="slt em" data-a="${a==='sld'?'nws':a}" data-v="${n}"><span class="pl_">+</span><span><b>Espacio ${n}</b><small>Libre</small></span></button>`};
 const MN={
   home(){const m=meta(cur)?cur:[1,2,3].find(meta),any=!!m,lg=Object.keys(LG).filter(k=>won_[k]).length;return`<main class="mm"><div class="hro"><canvas data-dr="h" width="240" height="222" aria-hidden="true"></canvas><div class="ttl"><h1>Presidente<br>del club</h1><p>De Sexta a la gloria continental</p></div></div>
-    <div class="mb">${any?`<span class="mu">Continuar</span>${slt(m,'load')}`:btn('Fundar un club','ms','new','w xl')}<div class="mg">${any?btn('Nueva partida','ms','new','s'):''}${btn('Partidas','ms','slots','s')}${btn(`Logros ${lg}/${Object.keys(LG).length}`,'ms','ach','s')}${btn('Cómo se juega','ms','help','s')}${btn('Ajustes','ms','set',any?'s wd':'s')}</div>${window.PDC_APP&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?`<div class="crd ins"><svg viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 12H4v19h20V12h-5M14 22V3M8 9l6-6 6 6"/></svg><span><b>Instalala en tu iPhone</b><br>En Safari: Compartir, y después Agregar a inicio</span></div>`:''}</div><span class="mu vr">Versión 2.5.4 · Se guarda solo en este dispositivo</span></main>`},
+    <div class="mb">${any?`<span class="mu">Continuar</span>${slt(m,'load')}`:btn('Fundar un club','ms','new','w xl')}<div class="mg">${any?btn('Nueva partida','ms','new','s'):''}${btn('Partidas','ms','slots','s')}${btn(`Logros ${lg}/${Object.keys(LG).length}`,'ms','ach','s')}${btn('Cómo se juega','ms','help','s')}${btn('Ajustes','ms','set',any?'s wd':'s')}</div>${window.PDC_APP&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches?`<div class="crd ins"><svg viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 12H4v19h20V12h-5M14 22V3M8 9l6-6 6 6"/></svg><span><b>Instalala en tu iPhone</b><br>En Safari: Compartir, y después Agregar a inicio</span></div>`:''}</div><span class="mu vr">Versión 2.5.5 · Se guarda solo en este dispositivo</span></main>`},
   new(){const k=COL[ini.k];return bk('Nuevo club')+`<main id="start"><div class="hh"><canvas data-dr="m" width="240" height="124" aria-hidden="true"></canvas><img src="${crest(0,{k:ini.k,e:CR[ini.e]})}" alt=""></div><label>Nombre<input id="cname" maxlength="22" autocomplete="off" placeholder="Mi Club" value="${esc(ini.n)}"></label><div class="ff"><b>Color</b><div class="sw" style="margin-top:6px">${COL.slice(0,8).map((c,i)=>`<button type="button" data-a="col" data-v="${i}" class="${i===ini.k?'on':''}" style="background:${c[0]}" aria-label="Color ${i+1}"></button>`).join('')}</div></div><div class="ff"><b>Escudo</b><div class="cz" style="margin-top:6px">${CR.map((e,i)=>`<button type="button" data-a="esc" data-v="${i}" class="${i===ini.e?'on':''}" aria-label="Escudo ${i+1}"><img src="${crest(0,{k:ini.k,e})}" alt=""></button>`).join('')}</div></div><div class="ff"><b>Clubes rivales</b><div style="margin-top:6px">${chips(Object.entries(PKN),'pack',ini.p||'x')}</div><span class="mu">${PK[ini.p]?`Nombres reales, desde ${PK[ini.p][1].split(',')[0]} hasta ${PK[ini.p][1].split(',')[118]}`:'Clubes de fantasía'}</span></div><div class="ff"><b>Dificultad</b><div style="margin-top:6px">${chips(dfn.map((t,i)=>[i,t]),'dif',ini.f)}</div><span class="mu">${['1.200 monedas y más ingresos','800 monedas','500 monedas y menos ingresos'][ini.f]}</span></div></main><div class="go">${btn('Fundar el club en Sexta','new')}</div>`},
   slots(){return bk('Partidas')+`<main>${[1,2,3].map(n=>slt(n,'sld')).join('')}<button type="button" class="lnk" data-a="trp" data-v="">Traer una partida con código</button>${imp?`<textarea id="code" rows="4" placeholder="Pegá acá el código"></textarea>${imp.trim()?`<span class="no">${imp}</span>`:''}${btn('Traer','tri','','w')}`:''}</main>`},
   ach(){const t=Object.keys(LG),n=t.filter(k=>won_[k]).length;return bk(`Logros ${n}/${t.length}`)+`<main><div class="pbar"><i class="z" style="width:${n/t.length*100}%"></i></div><div class="lgs">${t.map(k=>`<div class="${won_[k]?'on':''}"><span class="cup"></span><b>${LG[k][0]}</b><small>${LG[k][1]}</small></div>`).join('')}</div></main>`},
